@@ -1,0 +1,95 @@
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: auth_db
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  mongo:
+    image: mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+
+  redis:
+    image: redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+
+  ganache:
+    image: trufflesuite/ganache-cli
+    command: ["--deterministic", "--accounts", "10", "--defaultBalanceEther", "1000"]
+    ports:
+      - "8545:8545"
+
+  auth-service:
+    build: ./auth_service
+    depends_on:
+      - mysql
+    environment:
+      PRODUCTION: "true"
+      DATABASE_URI: "mysql+pymysql://root:root@mysql:3306/auth_db"
+      JWT_SECRET_KEY: "super-secret-key-change-in-production"
+    ports:
+      - "5000:5000"
+
+  employee-service:
+    build: ./employee_service
+    depends_on:
+      - mongo
+      - redis
+    environment:
+      PRODUCTION: "true"
+      JWT_SECRET_KEY: "super-secret-key-change-in-production"
+      WITH_AUTHENTICATION: "true"
+      ROLES_FIELD: "role"
+      EMPLOYEE_ROLE: "employee"
+      DIRECTOR_ROLE: "director"
+      MONGO_HOST: "mongo"
+      MONGO_PORT: "27017"
+      MONGO_USERNAME: "root"
+      MONGO_PASSWORD: "example"
+      MONGO_DB_NAME: "investment_fund"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+    ports:
+      - "5001:5001"
+
+  director-service:
+    build: ./director_service
+    depends_on:
+      - mongo
+      - redis
+      - ganache
+    environment:
+      PRODUCTION: "true"
+      JWT_SECRET_KEY: "super-secret-key-change-in-production"
+      WITH_AUTHENTICATION: "true"
+      ROLES_FIELD: "role"
+      EMPLOYEE_ROLE: "employee"
+      DIRECTOR_ROLE: "director"
+      MONGO_HOST: "mongo"
+      MONGO_PORT: "27017"
+      MONGO_USERNAME: "root"
+      MONGO_PASSWORD: "example"
+      MONGO_DB_NAME: "investment_fund"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+      BLOCKCHAIN_ENABLED: "true"
+      GANACHE_URL: "http://ganache:8545"
+    ports:
+      - "5002:5002"
+
+volumes:
+  mysql-data:
+  mongo-data:
+  redis-data:

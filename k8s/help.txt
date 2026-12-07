@@ -1,0 +1,44 @@
+// DOCKER RUN
+docker compose up -d --build
+
+// RESET TO CLEAN STATE
+docker compose down -v
+docker compose up -d --build
+
+---------------------------------------------------------------------------------------
+// KUBERNETES RUN
+
+// LOCAL REGISTRY
+docker run -d --restart=always -p 5000:5000 --name local-registry registry:2
+
+docker build -t auth-service:latest ./auth_service
+docker build -t employee-service:latest ./employee_service
+docker build -t director-service:latest ./director_service
+
+docker tag auth-service:latest localhost:5000/auth-service:latest
+docker tag employee-service:latest localhost:5000/employee-service:latest
+docker tag director-service:latest localhost:5000/director-service:latest
+
+docker push localhost:5000/auth-service:latest
+docker push localhost:5000/employee-service:latest
+docker push localhost:5000/director-service:latest
+
+// APPLY MANIFESTS (DEPLOY)
+kubectl apply -f k8s/
+
+// WAIT FOR ALL TO START
+kubectl get pods -n investment-fund
+
+// CONFIRM ALL CONTAINERS HAVE LOCALHOST
+kubectl get svc -n investment-fund
+
+// auth-service needs forwarding
+kubectl port-forward -n investment-fund svc/auth-service 5000:5000
+
+// RESET TO CLEAN STATE
+kubectl delete namespace investment-fund
+kubectl apply -f k8s/
+
+// GRADER
+pytest -q --type all --with-authentication --authentication-url http://127.0.0.1:5000 --jwt-secret super-secret-key-change-in-production --roles-field role --employee-role employee --director-role director --employee-url http://127.0.0.1:5001 --director-url http://127.0.0.1:5002 --with-blockchain --provider-url http://127.0.0.1:8545 --wait-for-services --grade-report-file grade_report_k8s.json
+

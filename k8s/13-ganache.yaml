@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ganache
+  namespace: investment-fund
+  labels:
+    app: ganache
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ganache
+  template:
+    metadata:
+      labels:
+        app: ganache
+    spec:
+      containers:
+        - name: ganache
+          image: trufflesuite/ganache-cli
+          args: ["--deterministic", "--accounts", "10", "--defaultBalanceEther", "1000"]
+          ports:
+            - containerPort: 8545
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ganache
+  namespace: investment-fund
+spec:
+  type: LoadBalancer
+  selector:
+    app: ganache
+  ports:
+    - protocol: TCP
+      port: 8545
+      targetPort: 8545

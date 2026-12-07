@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: director-service
+  namespace: investment-fund
+  labels:
+    app: director-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: director-service
+  template:
+    metadata:
+      labels:
+        app: director-service
+    spec:
+      containers:
+        - name: director-service
+          image: localhost:5000/director-service:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5002
+          envFrom:
+            - configMapRef:
+                name: app-config
+          env:
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: JWT_SECRET_KEY
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-secret
+                  key: MONGO_PASSWORD
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: director-service
+  namespace: investment-fund
+spec:
+  type: LoadBalancer
+  selector:
+    app: director-service
+  ports:
+    - protocol: TCP
+      port: 5002
+      targetPort: 5002

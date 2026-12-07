@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: investment-fund
+data:
+  PRODUCTION: "true"
+  ROLES_FIELD: "role"
+  EMPLOYEE_ROLE: "employee"
+  DIRECTOR_ROLE: "director"
+  WITH_AUTHENTICATION: "true"
+  MYSQL_DATABASE: "auth_db"
+  MONGO_HOST: "mongo"
+  MONGO_PORT: "27017"
+  MONGO_USERNAME: "root"
+  MONGO_DB_NAME: "investment_fund"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  BLOCKCHAIN_ENABLED: "true"
+  GANACHE_URL: "http://ganache:8545"

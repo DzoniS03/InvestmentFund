@@ -1,0 +1,6 @@
+flask
+flask-jwt-extended
+setuptools<81
+web3==6.5.0
+pymongo
+redis
