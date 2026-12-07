@@ -1,6 +1,6 @@
 # Investment Fund
 
-A microservice-based investment fund system built for the IEP course project (2026). Employees
+A microservice-based investment fund system. Employees
 create buy and sell orders, and directors approve or reject them. Votes can optionally go through
 an Ethereum smart contract running on Ganache.
 
